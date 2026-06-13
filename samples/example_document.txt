@@ -1,0 +1,29 @@
+Rapport sur l'Intelligence Artificielle en Éducation
+
+Auteur : Dr. Marie Dupont
+Date de publication : 15 mars 2024
+
+Résumé
+
+Ce rapport examine l'impact des outils d'intelligence artificielle sur les pratiques
+pédagogiques dans l'enseignement supérieur. Les auteurs analysent les opportunités
+et les défis liés à l'intégration de chatbots, de systèmes de correction automatique
+et de générateurs de contenu dans les salles de classe.
+
+Mots-clés : intelligence artificielle, éducation, pédagogie, transformation numérique,
+apprentissage personnalisé, éthique
+
+Introduction
+
+L'émergence des grands modèles de langage (LLM) a profondément modifié le paysage
+de l'éducation. Les enseignants disposent désormais d'assistants capables de générer
+des exercices, de fournir des retours personnalisés et d'adapter le contenu au niveau
+de chaque apprenant.
+
+Conclusion
+
+L'IA ne remplace pas l'enseignant, mais elle transforme son rôle en facilitateur
+de l'apprentissage. Une formation appropriée et un cadre éthique clair sont
+indispensables pour une adoption responsable.
+
+Type de document : rapport académique

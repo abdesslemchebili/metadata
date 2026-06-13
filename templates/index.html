@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Metadata Extractor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- En-tête -->
+        <header class="header">
+            <div class="logo">📄</div>
+            <div>
+                <h1>Document Metadata Extractor</h1>
+                <p class="subtitle">
+                    Atelier LangChain — Transformez des documents non structurés en métadonnées JSON validées
+                </p>
+            </div>
+        </header>
+
+        <!-- Messages flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Formulaire d'upload -->
+        <section class="card upload-section">
+            <h2>1. Téléverser un document</h2>
+            <p class="hint">Formats acceptés : <strong>.txt</strong> et <strong>.pdf</strong></p>
+
+            <form action="{{ url_for('extract') }}" method="post" enctype="multipart/form-data" class="upload-form">
+                <label class="drop-zone" for="document">
+                    <input type="file" id="document" name="document" accept=".txt,.pdf" required>
+                    <div class="drop-zone-content">
+                        <span class="drop-icon">⬆</span>
+                        <span class="drop-text">Glissez un fichier ici ou cliquez pour parcourir</span>
+                        <span class="drop-filename" id="filename-display">Aucun fichier sélectionné</span>
+                    </div>
+                </label>
+
+                <button type="submit" class="btn btn-primary">
+                    Extraire les métadonnées
+                </button>
+            </form>
+        </section>
+
+        {% if document_text is defined %}
+        <!-- Résultats -->
+        <section class="results">
+            <!-- Texte original -->
+            <div class="card">
+                <h2>2. Texte original extrait</h2>
+                <pre class="text-preview">{{ document_text }}</pre>
+            </div>
+
+            <!-- Erreurs de validation -->
+            {% if validation_errors %}
+            <div class="card card-error">
+                <h2>⚠ Erreurs de validation Pydantic</h2>
+                <p class="hint">
+                    Le LLM a produit du JSON, mais Pydantic a rejeté certaines valeurs.
+                    C'est la « double barrière » : format + règles métier.
+                </p>
+                <ul class="error-list">
+                    {% for error in validation_errors %}
+                        <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- JSON extrait -->
+            {% if metadata %}
+            <div class="card {% if validation_errors %}card-warning{% else %}card-success{% endif %}">
+                <h2>3. Métadonnées extraites (JSON)</h2>
+
+                {% if not validation_errors %}
+                    <p class="success-badge">✓ Validation Pydantic réussie</p>
+                {% else %}
+                    <p class="warning-badge">JSON brut (non validé)</p>
+                {% endif %}
+
+                <pre class="json-output">{{ raw_json }}</pre>
+
+                {% if saved_filename %}
+                <div class="download-row">
+                    <span class="saved-info">Sauvegardé : <code>{{ saved_filename }}</code></span>
+                    <a href="{{ url_for('download', filename=saved_filename) }}" class="btn btn-secondary">
+                        Télécharger le JSON
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        <!-- Panneau pédagogique -->
+        <section class="card edu-panel">
+            <h2>Composants LangChain utilisés</h2>
+            <div class="edu-grid">
+                <div class="edu-item">
+                    <h3>PromptTemplate</h3>
+                    <p>Modèle de texte avec variables. Injecte le document et les instructions de format JSON.</p>
+                </div>
+                <div class="edu-item">
+                    <h3>ChatOpenAI</h3>
+                    <p>Appelle un modèle compatible OpenAI pour analyser le texte et produire une réponse structurée.</p>
+                </div>
+                <div class="edu-item">
+                    <h3>JsonOutputParser</h3>
+                    <p>Convertit la réponse du LLM en dictionnaire Python selon le schéma Pydantic.</p>
+                </div>
+                <div class="edu-item">
+                    <h3>Pydantic</h3>
+                    <p>Valide types et règles métier (date YYYY-MM-DD, champs obligatoires non vides).</p>
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>Document Metadata Extractor — Atelier éducatif LangChain + Pydantic</p>
+        </footer>
+    </div>
+
+    <script>
+        // Affiche le nom du fichier sélectionné dans la zone de drop
+        document.getElementById('document').addEventListener('change', function(e) {
+            const display = document.getElementById('filename-display');
+            display.textContent = e.target.files[0]?.name || 'Aucun fichier sélectionné';
+        });
+    </script>
+</body>
+</html>
